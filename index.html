@@ -784,6 +784,23 @@ function selectWriteWord(id){
   writeWord=data.words.find(w=>w.id===id)||null;
   renderWriteWords();clearCanvas();
 }
+  function nextWriteWord(){
+
+  const words=getWords(document.getElementById("writeCategory").value);
+
+  if(!words.length)return;
+
+  const currentIndex=words.findIndex(w=>w.id===writeWord?.id);
+
+  const nextIndex=currentIndex<0?0:(currentIndex+1)%words.length;
+
+  writeWord=words[nextIndex];
+
+  renderWriteWords();
+
+  clearCanvas();
+
+}
 function updateWriteTarget(){
   document.getElementById("writeTarget").textContent=writeWord?.han||"—";
   document.getElementById("writeMeaning").textContent=writeWord?.meaning||"";
@@ -816,11 +833,11 @@ function resizeCanvas(){
   if(canvas.width&&canvas.height)old.getContext("2d").drawImage(canvas,0,0);
   canvas.width=rect.width*dpr;canvas.height=230*dpr;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  if(old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,290);
+  if(old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,230);
   drawGrid();
 }
 function drawGrid(){
-  const w=canvas.clientWidth,h=290;
+  const w=canvas.clientWidth,h=230;
   ctx.save();ctx.strokeStyle="#e8e3da";ctx.lineWidth=1;
   ctx.setLineDash([5,5]);
   ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();
