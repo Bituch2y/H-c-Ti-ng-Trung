@@ -264,10 +264,16 @@ canvas{
 <section class="page" id="page-vocab">
   <h2>Từ vựng</h2>
   <p class="hint">Quản lý các nhóm từ và chữ Hán của bạn.</p>
-  <div class="row">
-    <button class="btn" onclick="openCategoryModal()">＋ Danh mục</button>
-    <button class="btn secondary" onclick="openWordModal()">＋ Từ mới</button>
-  </div>
+  <div class="category-list" id="vocabCategories"></div>
+
+<div class="row" style="justify-content:flex-end;gap:7px;margin:0 0 13px">
+  <button class="btn secondary" onclick="openCategoryModal()" style="font-size:12px;padding:7px 10px">
+    ＋ Danh mục
+  </button>
+  <button class="btn secondary" onclick="openWordModal()" style="font-size:12px;padding:7px 10px">
+    ＋ Từ mới
+  </button>
+</div>
   <div class="category-list" id="vocabCategories"></div>
   <div class="card">
     <div class="row between">
