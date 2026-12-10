@@ -755,115 +755,204 @@ function moveReview(n){
 }
 function shuffleReview(){reviewWords=shuffle(reviewWords);reviewIndex=0;flipped=false;renderFlashcard()}
 
+
+
 /* LUYỆN VIẾT */
 let writeWord=null,canvas,ctx,drawing=false,lastPoint=null,showGuide=false;
+
 function renderWriteWords(){
   const words=getWords(document.getElementById("writeCategory").value);
   const box=document.getElementById("writeWords");
-  box.innerHTML=words.map(w=>
-    `<button class="word-pick ${writeWord?.id===w.id?"active":""}" onclick="selectWriteWord('${w.id}')">${escapeHTML(w.han)}</button>`
-  ).join("");
+
   if(!writeWord||!words.some(w=>w.id===writeWord.id)){
     writeWord=words[0]||null;
   }
+
+  box.innerHTML=words.map(w=>
+    `<button class="word-pick ${writeWord?.id===w.id?"active":""}" onclick="selectWriteWord('${w.id}')">${escapeHTML(w.han)}</button>`
+  ).join("");
+
   updateWriteTarget();
 }
+
 function selectWriteWord(id){
   writeWord=data.words.find(w=>w.id===id)||null;
   renderWriteWords();
   clearCanvas();
 
-  setTimeout(()=>{
-    const card=document.getElementById("writingCard");
-    const top=card.getBoundingClientRect().top+window.scrollY-15;
+  requestAnimationFrame(()=>{
+    resizeCanvas();
 
-    window.scrollTo({
-      top:top,
-      behavior:"smooth"
+    requestAnimationFrame(()=>{
+      const card=document.getElementById("writingCard");
+      const top=card.getBoundingClientRect().top+window.scrollY-12;
+
+      window.scrollTo({
+        top:Math.max(0,top),
+        behavior:"smooth"
+      });
     });
-  },150);
+  });
 }
-  function nextWriteWord(){
 
+function nextWriteWord(){
   const words=getWords(document.getElementById("writeCategory").value);
-
   if(!words.length)return;
 
   const currentIndex=words.findIndex(w=>w.id===writeWord?.id);
-
   const nextIndex=currentIndex<0?0:(currentIndex+1)%words.length;
 
   writeWord=words[nextIndex];
-
   renderWriteWords();
-
   clearCanvas();
-
 }
+
 function updateWriteTarget(){
   document.getElementById("writeTarget").textContent=writeWord?.han||"—";
   document.getElementById("writeMeaning").textContent=writeWord?.meaning||"";
   document.getElementById("writePinyin").textContent=writeWord?.pinyin||"";
 }
+
 function initCanvas(){
   canvas=document.getElementById("writingCanvas");
   ctx=canvas.getContext("2d");
+
   resizeCanvas();
+
   canvas.addEventListener("pointerdown",e=>{
-    drawing=true;canvas.setPointerCapture(e.pointerId);
-    lastPoint=getPoint(e);drawPoint(lastPoint);
+    drawing=true;
+    canvas.setPointerCapture(e.pointerId);
+    lastPoint=getPoint(e);
+    drawPoint(lastPoint);
   });
+
   canvas.addEventListener("pointermove",e=>{
     if(!drawing)return;
+
     const p=getPoint(e);
-    ctx.beginPath();ctx.moveTo(lastPoint.x,lastPoint.y);ctx.lineTo(p.x,p.y);
-    ctx.strokeStyle="#4e514a";ctx.lineWidth=4;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(lastPoint.x,lastPoint.y);
+    ctx.lineTo(p.x,p.y);
+    ctx.strokeStyle="#4e514a";
+    ctx.lineWidth=4;
+    ctx.lineCap="round";
+    ctx.lineJoin="round";
+    ctx.stroke();
     lastPoint=p;
   });
-  canvas.addEventListener("pointerup",()=>{drawing=false;lastPoint=null});
-  canvas.addEventListener("pointercancel",()=>{drawing=false;lastPoint=null});
-  drawGrid();
+
+  canvas.addEventListener("pointerup",()=>{
+    drawing=false;
+    lastPoint=null;
+  });
+
+  canvas.addEventListener("pointercancel",()=>{
+    drawing=false;
+    lastPoint=null;
+  });
 }
+
 function resizeCanvas(){
+  if(!canvas||!ctx)return;
+
   const rect=canvas.getBoundingClientRect();
+
+  // Không vẽ khi trang Viết đang bị ẩn
+  if(rect.width<=0)return;
+
   const dpr=window.devicePixelRatio||1;
+
   const old=document.createElement("canvas");
-  old.width=canvas.width;old.height=canvas.height;
-  if(canvas.width&&canvas.height)old.getContext("2d").drawImage(canvas,0,0);
-  canvas.width=rect.width*dpr;canvas.height=230*dpr;
+  old.width=canvas.width;
+  old.height=canvas.height;
+
+  if(old.width&&old.height){
+    old.getContext("2d").drawImage(canvas,0,0);
+  }
+
+  canvas.width=rect.width*dpr;
+  canvas.height=230*dpr;
+
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  if(old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,230);
+
+  if(old.width&&old.height){
+    ctx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,230);
+  }
+
   drawGrid();
 }
+
 function drawGrid(){
-  const w=canvas.clientWidth,h=230;
-  ctx.save();ctx.strokeStyle="#e8e3da";ctx.lineWidth=1;
+  if(!ctx||!canvas)return;
+
+  const w=canvas.clientWidth;
+  const h=230;
+
+  ctx.save();
+  ctx.strokeStyle="#e8e3da";
+  ctx.lineWidth=1;
   ctx.setLineDash([5,5]);
-  ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w,h);ctx.moveTo(w,0);ctx.lineTo(0,h);ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(w/2,0);
+  ctx.lineTo(w/2,h);
+  ctx.moveTo(0,h/2);
+  ctx.lineTo(w,h/2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  ctx.lineTo(w,h);
+  ctx.moveTo(w,0);
+  ctx.lineTo(0,h);
+  ctx.stroke();
+
   ctx.restore();
 }
+
 function getPoint(e){
   const r=canvas.getBoundingClientRect();
-  return {x:e.clientX-r.left,y:e.clientY-r.top};
+  return {
+    x:e.clientX-r.left,
+    y:e.clientY-r.top
+  };
 }
+
 function drawPoint(p){
-  ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fillStyle="#4e514a";ctx.fill();
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,2,0,Math.PI*2);
+  ctx.fillStyle="#4e514a";
+  ctx.fill();
 }
+
 function clearCanvas(){
-  if(!ctx)return;
+  if(!ctx||!canvas)return;
+
+  const dpr=window.devicePixelRatio||1;
+
+  ctx.setTransform(1,0,0,1,0,0);
   ctx.clearRect(0,0,canvas.width,canvas.height);
-  ctx.setTransform(window.devicePixelRatio||1,0,0,window.devicePixelRatio||1,0,0);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
   drawGrid();
 }
+
 function showWritingGuide(){
   if(!writeWord)return;
+
   clearCanvas();
+
   const w=canvas.clientWidth;
-  ctx.save();ctx.fillStyle="rgba(120,130,110,.18)";
-  ctx.font="190px serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText(writeWord.han,w/2,145);ctx.restore();
+
+  ctx.save();
+  ctx.fillStyle="rgba(120,130,110,.18)";
+  ctx.font="190px serif";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText(writeWord.han,w/2,115);
+  ctx.restore();
 }
+
 
 /* KHỞI TẠO */
 refreshSelectors();
