@@ -764,34 +764,34 @@ function renderWriteWords(){
   const words=getWords(document.getElementById("writeCategory").value);
   const box=document.getElementById("writeWords");
 
-  if(!writeWord||!words.some(w=>w.id===writeWord.id)){
+  if(!writeWord||!words.some(w=>String(w.id)===String(writeWord.id))){
     writeWord=words[0]||null;
   }
 
   box.innerHTML=words.map(w=>
-    `<button class="word-pick ${writeWord?.id===w.id?"active":""}" onclick="selectWriteWord('${w.id}')">${escapeHTML(w.han)}</button>`
+    `<button class="word-pick ${String(writeWord?.id)===String(w.id)?"active":""}" onclick="selectWriteWord('${w.id}')">${escapeHTML(w.han)}</button>`
   ).join("");
 
   updateWriteTarget();
 }
 
 function selectWriteWord(id){
-  writeWord=data.words.find(w=>w.id===id)||null;
+  const words=getWords(document.getElementById("writeCategory").value);
+  writeWord=words.find(w=>String(w.id)===String(id))||null;
+
   renderWriteWords();
-  clearCanvas();
 
   requestAnimationFrame(()=>{
     resizeCanvas();
+    clearCanvas();
 
-    requestAnimationFrame(()=>{
-      const card=document.getElementById("writingCard");
-      const top=card.getBoundingClientRect().top+window.scrollY-12;
-
-      window.scrollTo({
-        top:Math.max(0,top),
-        behavior:"smooth"
+    const card=document.getElementById("writingCard");
+    if(card){
+      card.scrollIntoView({
+        behavior:"smooth",
+        block:"start"
       });
-    });
+    }
   });
 }
 
@@ -799,7 +799,10 @@ function nextWriteWord(){
   const words=getWords(document.getElementById("writeCategory").value);
   if(!words.length)return;
 
-  const currentIndex=words.findIndex(w=>w.id===writeWord?.id);
+  const currentIndex=words.findIndex(
+    w=>String(w.id)===String(writeWord?.id)
+  );
+
   const nextIndex=currentIndex<0?0:(currentIndex+1)%words.length;
 
   writeWord=words[nextIndex];
@@ -815,11 +818,15 @@ function updateWriteTarget(){
 
 function initCanvas(){
   canvas=document.getElementById("writingCanvas");
+  if(!canvas)return;
+
   ctx=canvas.getContext("2d");
 
-  resizeCanvas();
+  if(canvas.dataset.ready==="1")return;
+  canvas.dataset.ready="1";
 
   canvas.addEventListener("pointerdown",e=>{
+    e.preventDefault();
     drawing=true;
     canvas.setPointerCapture(e.pointerId);
     lastPoint=getPoint(e);
@@ -828,8 +835,10 @@ function initCanvas(){
 
   canvas.addEventListener("pointermove",e=>{
     if(!drawing)return;
+    e.preventDefault();
 
     const p=getPoint(e);
+
     ctx.beginPath();
     ctx.moveTo(lastPoint.x,lastPoint.y);
     ctx.lineTo(p.x,p.y);
@@ -838,6 +847,7 @@ function initCanvas(){
     ctx.lineCap="round";
     ctx.lineJoin="round";
     ctx.stroke();
+
     lastPoint=p;
   });
 
@@ -856,13 +866,11 @@ function resizeCanvas(){
   if(!canvas||!ctx)return;
 
   const rect=canvas.getBoundingClientRect();
-
-  // Không vẽ khi trang Viết đang bị ẩn
   if(rect.width<=0)return;
 
   const dpr=window.devicePixelRatio||1;
-
   const old=document.createElement("canvas");
+
   old.width=canvas.width;
   old.height=canvas.height;
 
@@ -870,13 +878,16 @@ function resizeCanvas(){
     old.getContext("2d").drawImage(canvas,0,0);
   }
 
-  canvas.width=rect.width*dpr;
-  canvas.height=230*dpr;
+  canvas.width=Math.round(rect.width*dpr);
+  canvas.height=Math.round(230*dpr);
 
   ctx.setTransform(dpr,0,0,dpr,0,0);
 
   if(old.width&&old.height){
-    ctx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,230);
+    ctx.drawImage(
+      old,0,0,old.width,old.height,
+      0,0,rect.width,230
+    );
   }
 
   drawGrid();
@@ -938,7 +949,7 @@ function clearCanvas(){
 }
 
 function showWritingGuide(){
-  if(!writeWord)return;
+  if(!writeWord||!canvas||!ctx)return;
 
   clearCanvas();
 
@@ -952,6 +963,8 @@ function showWritingGuide(){
   ctx.fillText(writeWord.han,w/2,115);
   ctx.restore();
 }
+
+
 
 
 /* KHỞI TẠO */
