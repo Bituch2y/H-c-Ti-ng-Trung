@@ -109,9 +109,8 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
   padding:8px 12px;background:#fffefa;font-size:12px;color:#69665f;
 }
 .cat-chip.active {
-  background: var(--accent);
   color: white;
-  border-color: var(--accent);
+  border-color: transparent;
 }
 .question-box{text-align:center;padding:28px 15px}
 .question-type{font-size:12px;color:var(--muted);margin-bottom:17px}
@@ -581,9 +580,9 @@ function renderVocab(){
   const holder=document.getElementById("vocabCategories");
   holder.innerHTML=`<button class="cat-chip ${selectedCategory==="all"?"active":""}" onclick="selectVocabCategory('all')">Tất cả</button>`;
   data.categories.filter(c=>!c.parentId).forEach(c=>{
-    holder.innerHTML+=`<button class="cat-chip ${selectedCategory===c.id?"active":""}" style="border-color:${c.color}" onclick="selectVocabCategory('${c.id}')">${escapeHTML(c.name)}</button>`;
+    holder.innerHTML+=`<button class="cat-chip ${selectedCategory===c.id?"active":""}" style="background:${selectedCategory===c.id?c.color:"#fffefa"};border-color:${c.color};color:${selectedCategory===c.id?"white":"#69665f"}" onclick="selectVocabCategory('${c.id}')">${escapeHTML(c.name)}</button>`;
     data.categories.filter(x=>x.parentId===c.id).forEach(ch=>{
-      holder.innerHTML+=`<button class="cat-chip ${selectedCategory===ch.id?"active":""}" style="border-color:${ch.color}" onclick="selectVocabCategory('${ch.id}')">└ ${escapeHTML(ch.name)}</button>`;
+      holder.innerHTML+=`<button class="cat-chip ${selectedCategory===ch.id?"active":""}" style="background:${selectedCategory===ch.id?ch.color:"#fffefa"};border-color:${ch.color};color:${selectedCategory===ch.id?"white":"#69665f"}" onclick="selectVocabCategory('${ch.id}')">└ ${escapeHTML(ch.name)}</button>`;
     });
   });
   const words=getWords(selectedCategory);
