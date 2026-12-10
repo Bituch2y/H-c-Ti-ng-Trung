@@ -792,7 +792,7 @@ function resizeCanvas(){
   const old=document.createElement("canvas");
   old.width=canvas.width;old.height=canvas.height;
   if(canvas.width&&canvas.height)old.getContext("2d").drawImage(canvas,0,0);
-  canvas.width=rect.width*dpr;canvas.height=290*dpr;
+  canvas.width=rect.width*dpr;canvas.height=230*dpr;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,290);
   drawGrid();
