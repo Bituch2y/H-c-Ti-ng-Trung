@@ -767,14 +767,25 @@ function renderWriteWords(){
   updateWriteTarget();
 }
 function selectWriteWord(id){
+
   writeWord=data.words.find(w=>w.id===id)||null;
+
   renderWriteWords();
+
   clearCanvas();
 
-  document.querySelector("#writingCanvas").scrollIntoView({
-    behavior:"smooth",
-    block:"center"
+  requestAnimationFrame(()=>{
+
+    document.getElementById("writingCanvas").scrollIntoView({
+
+      behavior:"smooth",
+
+      block:"center"
+
+    });
+
   });
+
 }
   function nextWriteWord(){
 
