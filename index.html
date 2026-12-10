@@ -257,9 +257,31 @@ canvas{display:block;width:100%;height:290px;touch-action:none}
     <div class="word-grid" id="writeWords"></div>
   </div>
   <div class="card">
-    <div class="row between">
-      <div>
-        <div class="small">Chữ đang luyện</div>
+   <div class="row between">
+
+  <div>
+
+    <div class="small">Chữ đang luyện</div>
+
+    <div style="font-size:38px;font-weight:700" id="writeTarget">人</div>
+
+  </div>
+
+  <div style="text-align:right">
+
+    <div class="small" id="writeMeaning">Nhân</div>
+
+    <div class="small" id="writePinyin">rén</div>
+
+    <button class="btn" onclick="nextWriteWord()" style="margin-top:9px;padding:9px 12px">
+
+      Chữ tiếp theo →
+
+    </button>
+
+  </div>
+
+</div>
         <div style="font-size:38px;font-weight:700" id="writeTarget">人</div>
       </div>
       <div style="text-align:right">
