@@ -450,6 +450,7 @@ let editingWordId=null;
 let selectedColor=colors[1];
 
 
+
 function showPage(page){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.querySelectorAll(".tab").forEach(t=>
@@ -463,11 +464,15 @@ function showPage(page){
 
   if(page==="write"){
     renderWriteWords();
+
     requestAnimationFrame(()=>{
+      initCanvas();
       resizeCanvas();
+      clearCanvas();
     });
   }
 }
+
 
 function allCategoryOptions(selectId,includeAll=true){
   const el=document.getElementById(selectId);
@@ -775,6 +780,7 @@ function renderWriteWords(){
   updateWriteTarget();
 }
 
+
 function selectWriteWord(id){
   const words=getWords(document.getElementById("writeCategory").value);
   writeWord=words.find(w=>String(w.id)===String(id))||null;
@@ -782,18 +788,22 @@ function selectWriteWord(id){
   renderWriteWords();
 
   requestAnimationFrame(()=>{
+    initCanvas();
     resizeCanvas();
     clearCanvas();
 
     const card=document.getElementById("writingCard");
     if(card){
-      card.scrollIntoView({
-        behavior:"smooth",
-        block:"start"
+      const top=card.getBoundingClientRect().top+window.scrollY-15;
+
+      window.scrollTo({
+        top:Math.max(0,top),
+        behavior:"smooth"
       });
     }
   });
 }
+
 
 function nextWriteWord(){
   const words=getWords(document.getElementById("writeCategory").value);
@@ -970,8 +980,11 @@ function showWritingGuide(){
 /* KHỞI TẠO */
 refreshSelectors();
 renderVocab();
-initCanvas();
-window.addEventListener("resize",()=>{resizeCanvas()});
+window.addEventListener("resize",()=>{
+  if(document.getElementById("page-write").classList.contains("active")){
+    resizeCanvas();
+  }
+});
 document.getElementById("quizAnswer").addEventListener("keydown",e=>{
   if(e.key==="Enter"){
     if(!quiz.answered)checkAnswer();
