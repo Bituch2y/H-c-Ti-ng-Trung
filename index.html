@@ -118,7 +118,7 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
   background:#fffefa;border:1px solid var(--line);
   border-radius:16px;overflow:hidden;touch-action:none;
 }
-canvas{display:block;width:100%;height:290px;touch-action:none}
+canvas{display:block;width:100%;height:230px;touch-action:none}
 .canvas-tools{display:flex;gap:8px;margin-top:12px}
 .canvas-tools button{flex:1}
 .word-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
@@ -250,40 +250,42 @@ canvas{display:block;width:100%;height:290px;touch-action:none}
 <section class="page" id="page-write">
   <h2>Luyện viết</h2>
   <p class="hint">Chọn một chữ Hán đã học rồi luyện viết trực tiếp trên màn hình.</p>
+
   <div class="card">
     <label>Chọn danh mục</label>
     <select id="writeCategory" onchange="renderWriteWords()"></select>
     <div class="small" style="margin:14px 0 9px">Chọn chữ muốn luyện viết</div>
     <div class="word-grid" id="writeWords"></div>
   </div>
- <div class="card">
-  <div class="row between">
-    <div>
-      <div class="small">Chữ đang luyện</div>
-      
 
-    <div style="text-align:right">
-      <div class="small" id="writeMeaning">Nhân</div>
-      <div class="small" id="writePinyin">rén</div>
-      <button class="btn" onclick="nextWriteWord()" style="margin-top:9px;padding:9px 12px">
-        Chữ tiếp theo →
-      </button>
+  <div class="card" id="writingCard">
+    <div class="row between">
+      <div>
+        <div class="small">Chữ đang luyện</div>
+        <div style="font-size:38px;font-weight:700" id="writeTarget">人</div>
+      </div>
+      <div style="text-align:right">
+        <div class="small" id="writeMeaning">Nhân</div>
+        <div class="small" id="writePinyin">rén</div>
+        <button class="btn" onclick="nextWriteWord()" style="margin-top:9px;padding:9px 12px">
+          Chữ tiếp theo →
+        </button>
+      </div>
     </div>
-  </div>
 
-  <div class="canvas-wrap" style="margin-top:15px">
-    <canvas id="writingCanvas"></canvas>
-  </div>
+    <div class="canvas-wrap" style="margin-top:15px">
+      <canvas id="writingCanvas"></canvas>
+    </div>
 
-  <div class="canvas-tools">
-    <button class="btn secondary" onclick="clearCanvas()">Xóa nét</button>
-    <button class="btn" onclick="showWritingGuide()">Hiện chữ mẫu</button>
-  </div>
+    <div class="canvas-tools">
+      <button class="btn secondary" onclick="clearCanvas()">Xóa nét</button>
+      <button class="btn" onclick="showWritingGuide()">Hiện chữ mẫu</button>
+    </div>
 
-  <p class="small" style="margin-top:12px">
-    Bạn có thể dùng ngón tay hoặc bút cảm ứng để viết trên vùng luyện tập.
-  </p>
-</div>
+    <p class="small" style="margin-top:12px">
+      Bạn có thể dùng ngón tay hoặc bút cảm ứng để viết trên vùng luyện tập.
+    </p>
+  </div>
 </section>
 </main>
 
@@ -767,25 +769,19 @@ function renderWriteWords(){
   updateWriteTarget();
 }
 function selectWriteWord(id){
-
   writeWord=data.words.find(w=>w.id===id)||null;
-
   renderWriteWords();
-
   clearCanvas();
 
-  requestAnimationFrame(()=>{
+  setTimeout(()=>{
+    const card=document.getElementById("writingCard");
+    const top=card.getBoundingClientRect().top+window.scrollY-15;
 
-    document.getElementById("writingCanvas").scrollIntoView({
-
-      behavior:"smooth",
-
-      block:"center"
-
+    window.scrollTo({
+      top:top,
+      behavior:"smooth"
     });
-
-  });
-
+  },150);
 }
   function nextWriteWord(){
 
