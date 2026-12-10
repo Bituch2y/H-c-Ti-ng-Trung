@@ -578,13 +578,14 @@ function refreshSelectors(){
 function renderVocab(){
   refreshSelectors();
   const holder=document.getElementById("vocabCategories");
-  holder.innerHTML=`<button class="cat-chip ${selectedCategory==="all"?"active":""}" onclick="selectVocabCategory('all')">Tất cả</button>`;
-  data.categories.filter(c=>!c.parentId).forEach(c=>{
-    holder.innerHTML+=`<button class="cat-chip ${selectedCategory===c.id?"active":""}" style="background:${selectedCategory===c.id?c.color:"#fffefa"};border-color:${c.color};color:${selectedCategory===c.id?"white":"#69665f"}" onclick="selectVocabCategory('${c.id}')">${escapeHTML(c.name)}</button>`;
-    data.categories.filter(x=>x.parentId===c.id).forEach(ch=>{
-      holder.innerHTML+=`<button class="cat-chip ${selectedCategory===ch.id?"active":""}" style="background:${selectedCategory===ch.id?ch.color:"#fffefa"};border-color:${ch.color};color:${selectedCategory===ch.id?"white":"#69665f"}" onclick="selectVocabCategory('${ch.id}')">└ ${escapeHTML(ch.name)}</button>`;
-    });
+  holder.innerHTML+=`<button class="cat-chip ${selectedCategory===c.id?"active":""}" style="background:${c.color};border-color:${c.color};color:#34332f" onclick="selectVocabCategory('${c.id}')">${escapeHTML(c.name)}</button>`;
+data.categories.filter(c=>!c.parentId).forEach(c=>{
+  holder.innerHTML+=`<button class="cat-chip ${selectedCategory===c.id?"active":""}" style="background:${c.color};border-color:${c.color};color:#34332f" onclick="selectVocabCategory('${c.id}')">${escapeHTML(c.name)}</button>`;
+
+  data.categories.filter(x=>x.parentId===c.id).forEach(ch=>{
+    holder.innerHTML+=`<button class="cat-chip ${selectedCategory===ch.id?"active":""}" style="background:${ch.color};border-color:${ch.color};color:#34332f" onclick="selectVocabCategory('${ch.id}')">└ ${escapeHTML(ch.name)}</button>`;
   });
+});
   const words=getWords(selectedCategory);
   document.getElementById("vocabTitle").textContent=selectedCategory==="all"?"Tất cả từ vựng":(data.categories.find(c=>c.id===selectedCategory)?.name||"Từ vựng");
   document.getElementById("wordCount").textContent=words.length+" từ";
