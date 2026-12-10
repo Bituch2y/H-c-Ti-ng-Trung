@@ -256,48 +256,35 @@ canvas{display:block;width:100%;height:290px;touch-action:none}
     <div class="small" style="margin:14px 0 9px">Chọn chữ muốn luyện viết</div>
     <div class="word-grid" id="writeWords"></div>
   </div>
-  <div class="card">
-   <div class="row between">
+ <div class="card">
+  <div class="row between">
+    <div>
+      <div class="small">Chữ đang luyện</div>
+      <div style="font-size:38px;font-weight:700" id="writeTarget">人</div>
+    </div>
 
-  <div>
-
-    <div class="small">Chữ đang luyện</div>
-
-    <div style="font-size:38px;font-weight:700" id="writeTarget">人</div>
-
+    <div style="text-align:right">
+      <div class="small" id="writeMeaning">Nhân</div>
+      <div class="small" id="writePinyin">rén</div>
+      <button class="btn" onclick="nextWriteWord()" style="margin-top:9px;padding:9px 12px">
+        Chữ tiếp theo →
+      </button>
+    </div>
   </div>
 
-  <div style="text-align:right">
-
-    <div class="small" id="writeMeaning">Nhân</div>
-
-    <div class="small" id="writePinyin">rén</div>
-
-    <button class="btn" onclick="nextWriteWord()" style="margin-top:9px;padding:9px 12px">
-
-      Chữ tiếp theo →
-
-    </button>
-
+  <div class="canvas-wrap" style="margin-top:15px">
+    <canvas id="writingCanvas"></canvas>
   </div>
 
+  <div class="canvas-tools">
+    <button class="btn secondary" onclick="clearCanvas()">Xóa nét</button>
+    <button class="btn" onclick="showWritingGuide()">Hiện chữ mẫu</button>
+  </div>
+
+  <p class="small" style="margin-top:12px">
+    Bạn có thể dùng ngón tay hoặc bút cảm ứng để viết trên vùng luyện tập.
+  </p>
 </div>
-        <div style="font-size:38px;font-weight:700" id="writeTarget">人</div>
-      </div>
-      <div style="text-align:right">
-        <div class="small" id="writeMeaning">Nhân</div>
-        <div class="small" id="writePinyin">rén</div>
-      </div>
-    </div>
-    <div class="canvas-wrap" style="margin-top:15px">
-      <canvas id="writingCanvas"></canvas>
-    </div>
-    <div class="canvas-tools">
-      <button class="btn secondary" onclick="clearCanvas()">Xóa nét</button>
-      <button class="btn" onclick="showWritingGuide()">Hiện chữ mẫu</button>
-    </div>
-    <p class="small" style="margin-top:12px">Bạn có thể dùng ngón tay hoặc bút cảm ứng để viết trên vùng luyện tập.</p>
-  </div>
 </section>
 </main>
 
