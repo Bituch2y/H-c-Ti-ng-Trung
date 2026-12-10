@@ -1,0 +1,831 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#f7f5f1">
+<title>Học Tiếng Trung</title>
+<style>
+:root {
+  --bg:#f7f5f1;
+  --paper:#fffefa;
+  --ink:#34332f;
+  --muted:#99958d;
+  --line:#ebe7df;
+  --accent:#8b9d83;
+  --accent-light:#e9eee5;
+  --pink:#e9c9c5;
+  --shadow:0 5px 22px rgba(70,60,45,.055);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  padding-bottom:88px;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{
+  padding:22px 20px 14px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.brand{font-size:23px;font-weight:750;letter-spacing:-.7px}
+.brand span{color:var(--accent)}
+.subhead{font-size:12px;color:var(--muted);margin-top:4px}
+main{padding:8px 16px 24px;max-width:650px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+h2{font-size:20px;margin:12px 0 5px}
+.hint{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 17px}
+.card{
+  background:var(--paper);border:1px solid var(--line);
+  border-radius:19px;padding:17px;margin-bottom:13px;
+  box-shadow:var(--shadow);
+}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.column{display:flex;flex-direction:column;gap:10px}
+.small{font-size:12px;color:var(--muted)}
+.pill{
+  display:inline-flex;padding:6px 10px;border-radius:30px;
+  background:var(--accent-light);color:#65765d;font-size:12px;
+}
+.btn{
+  border:0;border-radius:13px;padding:12px 16px;
+  background:var(--accent);color:white;font-weight:650;
+}
+.btn.secondary{background:#f0eee8;color:#5c5a54}
+.btn.danger{background:#f7e8e5;color:#a45e56}
+.btn.full{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+input,select,textarea{
+  width:100%;border:1px solid var(--line);border-radius:12px;
+  padding:12px;background:#fffefa;color:var(--ink);outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+.field{margin-bottom:12px}
+.tabs{
+  position:fixed;bottom:0;left:0;right:0;z-index:10;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:rgba(255,254,250,.96);border-top:1px solid var(--line);
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  backdrop-filter:blur(12px);
+}
+.tab{
+  border:0;background:none;color:#99958d;font-size:11px;
+  padding:5px 2px;display:flex;flex-direction:column;
+  align-items:center;gap:4px;
+}
+.tab .ico{font-size:20px}
+.tab.active{color:#71866a;font-weight:700}
+.category-list{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.cat-chip{
+  border:1px solid var(--line);border-radius:30px;
+  padding:8px 12px;background:#fffefa;font-size:12px;color:#69665f;
+}
+.cat-chip.active{background:var(--accent-light);border-color:#cbd7c4;color:#607456}
+.question-box{text-align:center;padding:28px 15px}
+.question-type{font-size:12px;color:var(--muted);margin-bottom:17px}
+.question-text{font-size:17px;line-height:1.5;font-weight:600;margin-bottom:18px}
+.question-clue{font-size:38px;font-weight:650;line-height:1.3;word-break:break-word}
+.answer-input{text-align:center;font-size:18px;margin:12px 0}
+.feedback{text-align:center;font-size:14px;min-height:22px;margin:10px 0}
+.progress{
+  height:6px;background:#eeeae2;border-radius:20px;overflow:hidden;margin:12px 0;
+}
+.progress div{height:100%;background:var(--accent);width:0;transition:width .2s}
+.word-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--line);
+}
+.word-item:last-child{border:0}
+.word-han{font-size:25px;min-width:46px;text-align:center}
+.word-info{flex:1;min-width:0}
+.word-info strong{font-size:14px}
+.word-info p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.icon-btn{border:0;background:#f3f0e9;border-radius:10px;padding:8px;color:#777}
+.flashcard{
+  min-height:270px;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:center;
+  cursor:pointer;
+}
+.flash-main{font-size:65px;font-weight:650;margin:12px}
+.flash-sub{font-size:16px;color:var(--muted)}
+.flash-detail{font-size:15px;line-height:1.8;margin-top:20px}
+.canvas-wrap{
+  background:#fffefa;border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;touch-action:none;
+}
+canvas{display:block;width:100%;height:290px;touch-action:none}
+.canvas-tools{display:flex;gap:8px;margin-top:12px}
+.canvas-tools button{flex:1}
+.word-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.word-pick{
+  border:1px solid var(--line);background:#fffefa;
+  border-radius:12px;padding:10px 3px;font-size:25px;
+}
+.word-pick.active{border:2px solid var(--accent);background:var(--accent-light)}
+.modal{
+  position:fixed;inset:0;background:rgba(30,30,25,.35);
+  z-index:30;display:none;align-items:flex-end;justify-content:center;
+}
+.modal.show{display:flex}
+.modal-content{
+  background:var(--paper);width:100%;max-width:650px;
+  border-radius:22px 22px 0 0;padding:22px 18px;
+  max-height:88vh;overflow:auto;
+}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:17px}
+.color-options{display:flex;gap:9px;flex-wrap:wrap}
+.color-dot{
+  width:29px;height:29px;border-radius:50%;
+  border:2px solid transparent;
+}
+.color-dot.selected{outline:2px solid #555;outline-offset:2px}
+.empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
+@media(min-width:650px){
+  main{padding-top:15px}
+  .tabs{left:50%;transform:translateX(-50%);max-width:650px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand">Học <span>Tiếng Trung</span></div>
+    <div class="subhead">Một chút mỗi ngày 🌿</div>
+  </div>
+  <span class="pill">学习中文</span>
+</header>
+
+<main>
+<!-- HỌC -->
+<section class="page active" id="page-learn">
+  <h2>Học tập</h2>
+  <p class="hint">Ôn luyện từ vựng qua nhiều hướng hỏi khác nhau.</p>
+  <div class="card">
+    <label>Chọn danh mục</label>
+    <select id="quizCategory"></select>
+    <div class="field" style="margin-top:13px">
+      <label>Số câu trong một lượt</label>
+      <select id="quizCount">
+        <option value="12">12 câu</option>
+        <option value="24" selected>24 câu</option>
+        <option value="36">36 câu</option>
+        <option value="48">48 câu</option>
+      </select>
+    </div>
+    <button class="btn full" onclick="startQuiz()">Bắt đầu học</button>
+  </div>
+  <div id="quizArea" class="card" style="display:none">
+    <div class="row between">
+      <span class="small" id="quizCounter">Câu 1</span>
+      <span class="pill" id="quizScore">0 đúng</span>
+    </div>
+    <div class="progress"><div id="quizProgress"></div></div>
+    <div class="question-box">
+      <div class="question-type" id="questionType"></div>
+      <div class="question-text" id="questionText"></div>
+      <div class="question-clue" id="questionClue"></div>
+    </div>
+    <input id="quizAnswer" class="answer-input" placeholder="Nhập câu trả lời..." autocomplete="off">
+    <div class="feedback" id="quizFeedback"></div>
+    <button class="btn full" id="checkBtn" onclick="checkAnswer()">Kiểm tra</button>
+    <button class="btn secondary full" id="nextBtn" onclick="nextQuestion()" style="display:none;margin-top:8px">Câu tiếp theo</button>
+  </div>
+  <div id="quizResult" class="card" style="display:none;text-align:center">
+    <h2>Hoàn thành lượt học!</h2>
+    <div style="font-size:42px;margin:15px" id="resultScore">0/0</div>
+    <p class="hint" id="resultText"></p>
+    <button class="btn full" onclick="startQuiz()">Học lượt mới</button>
+  </div>
+</section>
+
+<!-- TỪ VỰNG -->
+<section class="page" id="page-vocab">
+  <h2>Từ vựng</h2>
+  <p class="hint">Quản lý các nhóm từ và chữ Hán của bạn.</p>
+  <div class="row">
+    <button class="btn" onclick="openCategoryModal()">＋ Danh mục</button>
+    <button class="btn secondary" onclick="openWordModal()">＋ Từ mới</button>
+  </div>
+  <div class="category-list" id="vocabCategories"></div>
+  <div class="card">
+    <div class="row between">
+      <strong id="vocabTitle">Tất cả từ vựng</strong>
+      <span class="small" id="wordCount"></span>
+    </div>
+    <div id="wordList"></div>
+  </div>
+</section>
+
+<!-- ÔN TẬP -->
+<section class="page" id="page-review">
+  <h2>Ôn tập</h2>
+  <p class="hint">Lật thẻ để xem nghĩa và thông tin của chữ Hán.</p>
+  <div class="card">
+    <label>Chọn danh mục</label>
+    <select id="reviewCategory" onchange="prepareReview()"></select>
+    <div class="row between" style="margin-top:14px">
+      <span class="small" id="reviewCounter">0 / 0</span>
+      <button class="icon-btn" onclick="shuffleReview()">Xáo trộn ↻</button>
+    </div>
+  </div>
+  <div class="card flashcard" id="flashcard" onclick="flipCard()">
+    <div class="small" id="flashLabel">CHỮ HÁN</div>
+    <div class="flash-main" id="flashMain">月</div>
+    <div class="flash-sub" id="flashSub">Chạm để lật thẻ</div>
+    <div class="flash-detail" id="flashDetail" style="display:none"></div>
+  </div>
+  <div class="row">
+    <button class="btn secondary" style="flex:1" onclick="moveReview(-1)">← Trước</button>
+    <button class="btn" style="flex:1" onclick="moveReview(1)">Tiếp →</button>
+  </div>
+</section>
+
+<!-- VIẾT -->
+<section class="page" id="page-write">
+  <h2>Luyện viết</h2>
+  <p class="hint">Chọn một chữ Hán đã học rồi luyện viết trực tiếp trên màn hình.</p>
+  <div class="card">
+    <label>Chọn danh mục</label>
+    <select id="writeCategory" onchange="renderWriteWords()"></select>
+    <div class="small" style="margin:14px 0 9px">Chọn chữ muốn luyện viết</div>
+    <div class="word-grid" id="writeWords"></div>
+  </div>
+  <div class="card">
+    <div class="row between">
+      <div>
+        <div class="small">Chữ đang luyện</div>
+        <div style="font-size:38px;font-weight:700" id="writeTarget">人</div>
+      </div>
+      <div style="text-align:right">
+        <div class="small" id="writeMeaning">Nhân</div>
+        <div class="small" id="writePinyin">rén</div>
+      </div>
+    </div>
+    <div class="canvas-wrap" style="margin-top:15px">
+      <canvas id="writingCanvas"></canvas>
+    </div>
+    <div class="canvas-tools">
+      <button class="btn secondary" onclick="clearCanvas()">Xóa nét</button>
+      <button class="btn" onclick="showWritingGuide()">Hiện chữ mẫu</button>
+    </div>
+    <p class="small" style="margin-top:12px">Bạn có thể dùng ngón tay hoặc bút cảm ứng để viết trên vùng luyện tập.</p>
+  </div>
+</section>
+</main>
+
+<nav class="tabs">
+  <button class="tab active" data-page="learn" onclick="showPage('learn')"><span class="ico">✦</span>Học</button>
+  <button class="tab" data-page="vocab" onclick="showPage('vocab')"><span class="ico">▤</span>Từ vựng</button>
+  <button class="tab" data-page="review" onclick="showPage('review')"><span class="ico">▣</span>Ôn tập</button>
+  <button class="tab" data-page="write" onclick="showPage('write')"><span class="ico">✎</span>Viết</button>
+</nav>
+
+<!-- MODAL DANH MỤC -->
+<div class="modal" id="categoryModal">
+  <div class="modal-content">
+    <div class="modal-title">Tạo danh mục</div>
+    <div class="field">
+      <label>Tên danh mục</label>
+      <input id="categoryName" placeholder="Ví dụ: Bộ thủ, Động vật...">
+    </div>
+    <div class="field">
+      <label>Loại danh mục</label>
+      <select id="categoryParent" onchange="toggleParentField()">
+        <option value="">Danh mục chính</option>
+        <option value="sub">Danh mục con</option>
+      </select>
+    </div>
+    <div class="field" id="parentField" style="display:none">
+      <label>Thuộc danh mục chính</label>
+      <select id="parentSelect"></select>
+    </div>
+    <div class="field">
+      <label>Màu sắc</label>
+      <div class="color-options" id="categoryColors"></div>
+    </div>
+    <div class="row">
+      <button class="btn secondary" style="flex:1" onclick="closeModal('categoryModal')">Hủy</button>
+      <button class="btn" style="flex:1" onclick="saveCategory()">Lưu danh mục</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TỪ VỰNG -->
+<div class="modal" id="wordModal">
+  <div class="modal-content">
+    <div class="modal-title" id="wordModalTitle">Thêm từ vựng</div>
+    <div class="field">
+      <label>Danh mục</label>
+      <select id="wordCategory"></select>
+    </div>
+    <div class="field">
+      <label>Chữ Hán</label>
+      <input id="wordHan" placeholder="Ví dụ: 月">
+    </div>
+    <div class="field">
+      <label>Nghĩa tiếng Việt / Hán Việt</label>
+      <input id="wordMeaning" placeholder="Ví dụ: Nguyệt">
+    </div>
+    <div class="field">
+      <label>Pinyin</label>
+      <input id="wordPinyin" placeholder="Ví dụ: yuè">
+    </div>
+    <div class="field">
+      <label>Dạng viết tắt (không bắt buộc)</label>
+      <input id="wordShort" placeholder="Ví dụ: 氵">
+    </div>
+    <div class="row">
+      <button class="btn secondary" style="flex:1" onclick="closeModal('wordModal')">Hủy</button>
+      <button class="btn" style="flex:1" onclick="saveWord()">Lưu từ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "hoc_tieng_trung_v2";
+const colors = ["#d9c5b7","#c8d7c1","#d9c8df","#e9c9c5","#c8d7e2","#e7d9a9","#d5d2c7"];
+
+const initialRadicals = [
+["人","亻","rén","Nhân"],
+["女","","nǚ","Nữ"],
+["子","","zǐ","Tử"],
+["言","讠","yán","Ngôn"],
+["口","","kǒu","Khẩu"],
+["宀","","mián","Miên"],
+["囗","","wéi","Vi"],
+["山","","shān","Sơn"],
+["力","","lì","Lực"],
+["田","","tián","Điền"],
+["水","氵","shuǐ","Thủy"],
+["心","忄","xīn","Tâm"],
+["火","灬","huǒ","Hỏa"],
+["食","饣","shí","Thực"],
+["金","钅","jīn","Kim"],
+["手","扌","shǒu","Thủ"],
+["艸","艹","cǎo","Thảo"],
+["木","","mù","Mộc"],
+["辶","","chuò","Sước (Quai xước)"],
+["牛","牜","niú","Ngưu"],
+["衣","衤","yī","Y"],
+["刀","刂","dāo","Đao"],
+["日","","rì","Nhật"],
+["月","","yuè","Nguyệt"],
+["肉","","ròu","Nhục"],
+["雨","","yǔ","Vũ"],
+["目","","mù","Mục"],
+["石","","shí","Thạch"],
+["彳","","chì","Xích"],
+["足","⻊","zú","Túc"],
+["走","","zǒu","Tẩu"],
+["玉","","yù","Ngọc"],
+["糸","纟","sī / mì","Mịch"],
+["竹","⺮","zhú","Trúc"],
+["邑","阝 (phải)","yì","Ấp"],
+["阜","阝 (trái)","fù","Phụ"],
+["禾","","hé","Hòa"],
+["米","","mǐ","Mễ"],
+["门","","mén","Môn"],
+["犬","犭","quǎn","Khuyển"],
+["土","","tǔ","Thổ"],
+["巾","","jīn","Cân"],
+["厂","⺁","chǎng","Hán"],
+["广","","yǎn","Nghiễm"],
+["车","","chē","Xa"],
+["疒","","nè","Nạch"],
+["贝","","bèi","Bối"],
+["页","","yè","Hiệt"],
+["攴","攵","pū","Phộc"],
+["鱼","","yú","Ngư"],
+["虫","","chóng","Trùng"],
+["马","","mǎ","Mã"],
+["鸟","","niǎo","Điểu"]
+];
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function shuffle(arr){
+  let a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function escapeHTML(s){
+  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function defaultData(){
+  const category={id:"radicals",name:"Bộ thủ",parentId:null,color:colors[1]};
+  return {
+    categories:[category],
+    words:initialRadicals.map((r)=>({
+      id:uid(),categoryId:"radicals",han:r[0],short:r[1],
+      pinyin:r[2],meaning:r[3]
+    }))
+  };
+}
+let data;
+try{
+  data=JSON.parse(localStorage.getItem(STORAGE_KEY))||defaultData();
+}catch(e){data=defaultData()}
+if(!data.categories||!data.words)data=defaultData();
+function saveData(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}
+let selectedCategory="all";
+let editingWordId=null;
+let selectedColor=colors[1];
+
+function showPage(page){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.page===page));
+  document.getElementById("page-"+page).classList.add("active");
+  if(page==="vocab")renderVocab();
+  if(page==="review")prepareReview();
+  if(page==="write")renderWriteWords();
+}
+function allCategoryOptions(selectId,includeAll=true){
+  const el=document.getElementById(selectId);
+  if(!el)return;
+  const old=el.value;
+  el.innerHTML=includeAll?'<option value="all">Tất cả từ vựng</option>':"";
+  const parents=data.categories.filter(c=>!c.parentId);
+  parents.forEach(p=>{
+    el.innerHTML+=`<option value="${p.id}">${escapeHTML(p.name)}</option>`;
+    data.categories.filter(c=>c.parentId===p.id).forEach(ch=>{
+      el.innerHTML+=`<option value="${ch.id}">　└ ${escapeHTML(ch.name)}</option>`;
+    });
+  });
+  if([...el.options].some(o=>o.value===old))el.value=old;
+}
+function categoryIds(id){
+  if(id==="all")return data.categories.map(c=>c.id);
+  let ids=[id];
+  data.categories.filter(c=>c.parentId===id).forEach(c=>ids.push(c.id));
+  return ids;
+}
+function getWords(categoryId){
+  const ids=categoryIds(categoryId);
+  return data.words.filter(w=>ids.includes(w.categoryId));
+}
+function refreshSelectors(){
+  ["quizCategory","reviewCategory","writeCategory"].forEach(id=>allCategoryOptions(id));
+  allCategoryOptions("wordCategory",false);
+  allCategoryOptions("parentSelect",false);
+}
+function renderVocab(){
+  refreshSelectors();
+  const holder=document.getElementById("vocabCategories");
+  holder.innerHTML=`<button class="cat-chip ${selectedCategory==="all"?"active":""}" onclick="selectVocabCategory('all')">Tất cả</button>`;
+  data.categories.filter(c=>!c.parentId).forEach(c=>{
+    holder.innerHTML+=`<button class="cat-chip ${selectedCategory===c.id?"active":""}" style="border-color:${c.color}" onclick="selectVocabCategory('${c.id}')">${escapeHTML(c.name)}</button>`;
+    data.categories.filter(x=>x.parentId===c.id).forEach(ch=>{
+      holder.innerHTML+=`<button class="cat-chip ${selectedCategory===ch.id?"active":""}" style="border-color:${ch.color}" onclick="selectVocabCategory('${ch.id}')">└ ${escapeHTML(ch.name)}</button>`;
+    });
+  });
+  const words=getWords(selectedCategory);
+  document.getElementById("vocabTitle").textContent=selectedCategory==="all"?"Tất cả từ vựng":(data.categories.find(c=>c.id===selectedCategory)?.name||"Từ vựng");
+  document.getElementById("wordCount").textContent=words.length+" từ";
+  const list=document.getElementById("wordList");
+  if(!words.length){list.innerHTML='<div class="empty">Chưa có từ vựng trong danh mục này.</div>';return}
+  list.innerHTML=words.map(w=>{
+    const cat=data.categories.find(c=>c.id===w.categoryId);
+    return `<div class="word-item">
+      <div class="word-han">${escapeHTML(w.han)}</div>
+      <div class="word-info">
+        <strong>${escapeHTML(w.meaning)}</strong>
+        <p>${escapeHTML(w.pinyin)}${w.short?" · "+escapeHTML(w.short):""}</p>
+        <p>${escapeHTML(cat?.name||"")}</p>
+      </div>
+      <button class="icon-btn" onclick="editWord('${w.id}')">✎</button>
+      <button class="icon-btn" onclick="deleteWord('${w.id}')">×</button>
+    </div>`;
+  }).join("");
+}
+function selectVocabCategory(id){selectedCategory=id;renderVocab()}
+function openCategoryModal(){
+  selectedColor=colors[1];
+  document.getElementById("categoryName").value="";
+  document.getElementById("categoryParent").value="";
+  toggleParentField();
+  renderColorOptions();
+  document.getElementById("categoryModal").classList.add("show");
+}
+function renderColorOptions(){
+  document.getElementById("categoryColors").innerHTML=colors.map(c=>
+    `<button class="color-dot ${c===selectedColor?"selected":""}" style="background:${c}" onclick="selectedColor='${c}';renderColorOptions()"></button>`
+  ).join("");
+}
+function toggleParentField(){
+  const sub=document.getElementById("categoryParent").value==="sub";
+  document.getElementById("parentField").style.display=sub?"block":"none";
+}
+function saveCategory(){
+  const name=document.getElementById("categoryName").value.trim();
+  if(!name){alert("Bạn hãy nhập tên danh mục.");return}
+  const isSub=document.getElementById("categoryParent").value==="sub";
+  const parentId=isSub?document.getElementById("parentSelect").value:null;
+  if(isSub&&!parentId){alert("Hãy chọn danh mục chính.");return}
+  data.categories.push({id:uid(),name,parentId,color:selectedColor});
+  saveData();closeModal("categoryModal");renderVocab();refreshSelectors();
+}
+function openWordModal(){
+  editingWordId=null;
+  document.getElementById("wordModalTitle").textContent="Thêm từ vựng";
+  ["wordHan","wordMeaning","wordPinyin","wordShort"].forEach(id=>document.getElementById(id).value="");
+  refreshSelectors();
+  if(selectedCategory!=="all"&&data.categories.some(c=>c.id===selectedCategory))document.getElementById("wordCategory").value=selectedCategory;
+  document.getElementById("wordModal").classList.add("show");
+}
+function editWord(id){
+  const w=data.words.find(x=>x.id===id);if(!w)return;
+  editingWordId=id;
+  document.getElementById("wordModalTitle").textContent="Chỉnh sửa từ vựng";
+  refreshSelectors();
+  document.getElementById("wordCategory").value=w.categoryId;
+  document.getElementById("wordHan").value=w.han;
+  document.getElementById("wordMeaning").value=w.meaning;
+  document.getElementById("wordPinyin").value=w.pinyin;
+  document.getElementById("wordShort").value=w.short||"";
+  document.getElementById("wordModal").classList.add("show");
+}
+function saveWord(){
+  const han=document.getElementById("wordHan").value.trim();
+  const meaning=document.getElementById("wordMeaning").value.trim();
+  const pinyin=document.getElementById("wordPinyin").value.trim();
+  const categoryId=document.getElementById("wordCategory").value;
+  if(!han||!meaning||!pinyin){alert("Hãy nhập chữ Hán, nghĩa tiếng Việt và pinyin.");return}
+  const obj={id:editingWordId||uid(),categoryId,han,meaning,pinyin,short:document.getElementById("wordShort").value.trim()};
+  if(editingWordId){
+    const i=data.words.findIndex(w=>w.id===editingWordId);data.words[i]=obj;
+  }else data.words.push(obj);
+  saveData();closeModal("wordModal");renderVocab();refreshSelectors();
+}
+function deleteWord(id){
+  if(!confirm("Bạn có chắc muốn xóa từ vựng này?"))return;
+  data.words=data.words.filter(w=>w.id!==id);saveData();renderVocab();
+}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+
+/* HỆ THỐNG 12 HƯỚNG HỎI */
+const directions=[
+ {from:"meaning",to:"han",name:"Nghĩa tiếng Việt → Chữ Hán"},
+ {from:"han",to:"meaning",name:"Chữ Hán → Nghĩa tiếng Việt"},
+ {from:"han",to:"pinyin",name:"Chữ Hán → Pinyin"},
+ {from:"han",to:"short",name:"Chữ Hán → Dạng viết tắt"},
+ {from:"meaning",to:"pinyin",name:"Nghĩa tiếng Việt → Pinyin"},
+ {from:"meaning",to:"short",name:"Nghĩa tiếng Việt → Dạng viết tắt"},
+ {from:"pinyin",to:"han",name:"Pinyin → Chữ Hán"},
+ {from:"pinyin",to:"meaning",name:"Pinyin → Nghĩa tiếng Việt"},
+ {from:"pinyin",to:"short",name:"Pinyin → Dạng viết tắt"},
+ {from:"short",to:"han",name:"Dạng viết tắt → Chữ Hán"},
+ {from:"short",to:"meaning",name:"Dạng viết tắt → Nghĩa tiếng Việt"},
+ {from:"short",to:"pinyin",name:"Dạng viết tắt → Pinyin"}
+];
+const fieldName={han:"chữ Hán",meaning:"nghĩa tiếng Việt",pinyin:"pinyin",short:"dạng viết tắt"};
+function promptFor(w,d){
+  const clue=w[d.from];
+  const templates={
+    "meaning-han":`Chữ Hán của từ "${clue}" là gì?`,
+    "han-meaning":`Chữ ${clue} trong tiếng Việt có nghĩa là gì?`,
+    "han-pinyin":`Pinyin của chữ ${clue} là gì?`,
+    "han-short":`Dạng viết tắt của chữ ${clue} là gì?`,
+    "meaning-pinyin":`Pinyin của từ "${clue}" là gì?`,
+    "meaning-short":`Dạng viết tắt tương ứng với nghĩa "${clue}" là gì?`,
+    "pinyin-han":`Chữ Hán tương ứng với pinyin "${clue}" là chữ nào?`,
+    "pinyin-meaning":`Pinyin "${clue}" có nghĩa tiếng Việt là gì?`,
+    "pinyin-short":`Dạng viết tắt tương ứng với pinyin "${clue}" là gì?`,
+    "short-han":`Chữ Hán đầy đủ tương ứng với dạng viết tắt "${clue}" là chữ nào?`,
+    "short-meaning":`Dạng viết tắt "${clue}" có nghĩa Hán Việt là gì?`,
+    "short-pinyin":`Pinyin của dạng viết tắt "${clue}" là gì?`
+  };
+  return templates[d.from+"-"+d.to];
+}
+let quiz={items:[],index:0,correct:0,total:0,answered:false,wrong:[]};
+function startQuiz(){
+  const words=getWords(document.getElementById("quizCategory").value);
+  if(!words.length){alert("Danh mục này chưa có từ vựng.");return}
+  const count=Number(document.getElementById("quizCount").value);
+  const eligible=directions.filter(d=>words.some(w=>w[d.from]&&String(w[d.from]).trim()&&w[d.to]&&String(w[d.to]).trim()));
+  if(!eligible.length){alert("Chưa có dữ liệu phù hợp để tạo câu hỏi.");return}
+  const pools={};
+  eligible.forEach(d=>{
+    pools[d.from+"-"+d.to]=shuffle(words.filter(w=>w[d.from]&&String(w[d.from]).trim()&&w[d.to]&&String(w[d.to]).trim()));
+  });
+  let schedule=[];
+  while(schedule.length<count){
+    schedule.push(...shuffle(eligible));
+  }
+  schedule=schedule.slice(0,count);
+  let lastIds=[];
+  const items=[];
+  schedule.forEach(d=>{
+    const key=d.from+"-"+d.to;
+    let pool=pools[key];
+    let candidates=pool.filter(w=>!lastIds.slice(-3).includes(w.id));
+    if(!candidates.length)candidates=pool;
+    const w=candidates[Math.floor(Math.random()*candidates.length)];
+    lastIds.push(w.id);
+    items.push({word:w,direction:d,retry:false});
+  });
+  quiz={items,index:0,correct:0,total:items.length,answered:false,wrong:[]};
+  document.getElementById("quizResult").style.display="none";
+  document.getElementById("quizArea").style.display="block";
+  showQuestion();
+}
+function showQuestion(){
+  if(quiz.index>=quiz.items.length){finishQuiz();return}
+  const item=quiz.items[quiz.index];
+  const w=item.word,d=item.direction;
+  quiz.answered=false;
+  document.getElementById("quizCounter").textContent=`Câu ${quiz.index+1} / ${quiz.total}`;
+  document.getElementById("quizScore").textContent=quiz.correct+" đúng";
+  document.getElementById("quizProgress").style.width=(quiz.index/quiz.total*100)+"%";
+  document.getElementById("questionType").textContent=d.name;
+  document.getElementById("questionText").textContent=promptFor(w,d);
+  document.getElementById("questionClue").textContent=w[d.from];
+  document.getElementById("quizAnswer").value="";
+  document.getElementById("quizAnswer").disabled=false;
+  document.getElementById("quizFeedback").textContent="";
+  document.getElementById("checkBtn").style.display="block";
+  document.getElementById("nextBtn").style.display="none";
+  setTimeout(()=>document.getElementById("quizAnswer").focus(),80);
+}
+function normalize(s){
+  return String(s||"").trim().toLowerCase().replace(/\s+/g," ").replace(/[，,]/g,",");
+}
+function isCorrect(answer,expected){
+  const variants=String(expected).split("/").map(x=>normalize(x));
+  return variants.includes(normalize(answer));
+}
+function checkAnswer(){
+  if(quiz.answered)return;
+  const item=quiz.items[quiz.index];
+  const answer=document.getElementById("quizAnswer").value;
+  if(!answer.trim()){document.getElementById("quizFeedback").textContent="Bạn chưa nhập câu trả lời.";return}
+  quiz.answered=true;
+  const ok=isCorrect(answer,item.word[item.direction.to]);
+  const feedback=document.getElementById("quizFeedback");
+  if(ok){
+    quiz.correct++;
+    feedback.textContent="✓ Chính xác!";
+    feedback.style.color="#6d8b64";
+  }else{
+    feedback.innerHTML=`✗ Đáp án: <strong>${escapeHTML(item.word[item.direction.to])}</strong>`;
+    feedback.style.color="#b56d63";
+    if(!item.retry)quiz.wrong.push({...item,retry:true});
+  }
+  document.getElementById("quizAnswer").disabled=true;
+  document.getElementById("quizScore").textContent=quiz.correct+" đúng";
+  document.getElementById("checkBtn").style.display="none";
+  document.getElementById("nextBtn").style.display="block";
+}
+function nextQuestion(){
+  quiz.index++;
+  if(quiz.wrong.length&&quiz.index%4===0&&quiz.index<quiz.total+quiz.wrong.length){
+    quiz.items.splice(quiz.index,0,quiz.wrong.shift());
+    quiz.total=quiz.items.length;
+  }
+  if(quiz.index>=quiz.items.length&&quiz.wrong.length){
+    quiz.items.push(...quiz.wrong.splice(0));
+    quiz.total=quiz.items.length;
+  }
+  showQuestion();
+}
+function finishQuiz(){
+  document.getElementById("quizArea").style.display="none";
+  document.getElementById("quizResult").style.display="block";
+  document.getElementById("resultScore").textContent=quiz.correct+"/"+quiz.total;
+  document.getElementById("resultText").textContent=
+    quiz.correct===quiz.total?"Tuyệt vời! Bạn đã trả lời chính xác tất cả câu hỏi.":"Bạn đã hoàn thành lượt học. Hãy tiếp tục ôn luyện nhé!";
+}
+
+/* FLASHCARD */
+let reviewWords=[],reviewIndex=0,flipped=false;
+function prepareReview(){
+  reviewWords=getWords(document.getElementById("reviewCategory").value);
+  reviewIndex=0;flipped=false;renderFlashcard();
+}
+function renderFlashcard(){
+  const w=reviewWords[reviewIndex];
+  if(!w){
+    document.getElementById("flashMain").textContent="—";
+    document.getElementById("flashSub").textContent="Chưa có từ vựng";
+    document.getElementById("flashDetail").style.display="none";
+    document.getElementById("reviewCounter").textContent="0 / 0";
+    return;
+  }
+  document.getElementById("reviewCounter").textContent=(reviewIndex+1)+" / "+reviewWords.length;
+  document.getElementById("flashLabel").textContent=flipped?"THÔNG TIN":"CHỮ HÁN";
+  document.getElementById("flashMain").textContent=flipped?w.meaning:w.han;
+  document.getElementById("flashSub").textContent=flipped?w.pinyin:"Chạm để lật thẻ";
+  document.getElementById("flashDetail").style.display=flipped?"block":"none";
+  document.getElementById("flashDetail").textContent=flipped?(w.short?"Dạng viết tắt: "+w.short:""):"";
+}
+function flipCard(){if(!reviewWords.length)return;flipped=!flipped;renderFlashcard()}
+function moveReview(n){
+  if(!reviewWords.length)return;
+  reviewIndex=(reviewIndex+n+reviewWords.length)%reviewWords.length;
+  flipped=false;renderFlashcard();
+}
+function shuffleReview(){reviewWords=shuffle(reviewWords);reviewIndex=0;flipped=false;renderFlashcard()}
+
+/* LUYỆN VIẾT */
+let writeWord=null,canvas,ctx,drawing=false,lastPoint=null,showGuide=false;
+function renderWriteWords(){
+  const words=getWords(document.getElementById("writeCategory").value);
+  const box=document.getElementById("writeWords");
+  box.innerHTML=words.map(w=>
+    `<button class="word-pick ${writeWord?.id===w.id?"active":""}" onclick="selectWriteWord('${w.id}')">${escapeHTML(w.han)}</button>`
+  ).join("");
+  if(!writeWord||!words.some(w=>w.id===writeWord.id)){
+    writeWord=words[0]||null;
+  }
+  updateWriteTarget();
+}
+function selectWriteWord(id){
+  writeWord=data.words.find(w=>w.id===id)||null;
+  renderWriteWords();clearCanvas();
+}
+function updateWriteTarget(){
+  document.getElementById("writeTarget").textContent=writeWord?.han||"—";
+  document.getElementById("writeMeaning").textContent=writeWord?.meaning||"";
+  document.getElementById("writePinyin").textContent=writeWord?.pinyin||"";
+}
+function initCanvas(){
+  canvas=document.getElementById("writingCanvas");
+  ctx=canvas.getContext("2d");
+  resizeCanvas();
+  canvas.addEventListener("pointerdown",e=>{
+    drawing=true;canvas.setPointerCapture(e.pointerId);
+    lastPoint=getPoint(e);drawPoint(lastPoint);
+  });
+  canvas.addEventListener("pointermove",e=>{
+    if(!drawing)return;
+    const p=getPoint(e);
+    ctx.beginPath();ctx.moveTo(lastPoint.x,lastPoint.y);ctx.lineTo(p.x,p.y);
+    ctx.strokeStyle="#4e514a";ctx.lineWidth=4;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();
+    lastPoint=p;
+  });
+  canvas.addEventListener("pointerup",()=>{drawing=false;lastPoint=null});
+  canvas.addEventListener("pointercancel",()=>{drawing=false;lastPoint=null});
+  drawGrid();
+}
+function resizeCanvas(){
+  const rect=canvas.getBoundingClientRect();
+  const dpr=window.devicePixelRatio||1;
+  const old=document.createElement("canvas");
+  old.width=canvas.width;old.height=canvas.height;
+  if(canvas.width&&canvas.height)old.getContext("2d").drawImage(canvas,0,0);
+  canvas.width=rect.width*dpr;canvas.height=290*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,290);
+  drawGrid();
+}
+function drawGrid(){
+  const w=canvas.clientWidth,h=290;
+  ctx.save();ctx.strokeStyle="#e8e3da";ctx.lineWidth=1;
+  ctx.setLineDash([5,5]);
+  ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w,h);ctx.moveTo(w,0);ctx.lineTo(0,h);ctx.stroke();
+  ctx.restore();
+}
+function getPoint(e){
+  const r=canvas.getBoundingClientRect();
+  return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+function drawPoint(p){
+  ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fillStyle="#4e514a";ctx.fill();
+}
+function clearCanvas(){
+  if(!ctx)return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.setTransform(window.devicePixelRatio||1,0,0,window.devicePixelRatio||1,0,0);
+  drawGrid();
+}
+function showWritingGuide(){
+  if(!writeWord)return;
+  clearCanvas();
+  const w=canvas.clientWidth;
+  ctx.save();ctx.fillStyle="rgba(120,130,110,.18)";
+  ctx.font="190px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(writeWord.han,w/2,145);ctx.restore();
+}
+
+/* KHỞI TẠO */
+refreshSelectors();
+renderVocab();
+initCanvas();
+window.addEventListener("resize",()=>{resizeCanvas()});
+document.getElementById("quizAnswer").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+    if(!quiz.answered)checkAnswer();
+    else nextQuestion();
+  }
+});
+</script>
+</body>
+</html>
