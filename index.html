@@ -122,10 +122,16 @@ canvas{display:block;width:100%;height:170px;touch-action:pan-y}
 .canvas-tools{display:flex;gap:8px;margin-top:12px}
 .canvas-tools button{flex:1}
 
-.word-grid{
-  display:grid;
-  grid-template-columns:repeat(7,1fr);
-  gap:6px;
+#writeWords.word-grid {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+#writeWords .word-pick {
+  min-width: 0;
+  padding: 6px 2px;
+  font-size: 19px;
 }
 .word-pick{
   border:1px solid var(--line);
