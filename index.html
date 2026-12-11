@@ -109,8 +109,10 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
   padding:8px 12px;background:#fffefa;font-size:12px;color:#69665f;
 }
 .cat-chip.active {
-  color: white;
-  border-color: transparent;
+  color: white !important;
+  background: #71866a !important;
+  border-color: #71866a !important;
+}
 }
 .question-box{text-align:center;padding:28px 15px}
 .question-type{font-size:12px;color:var(--muted);margin-bottom:17px}
@@ -587,7 +589,6 @@ alert(
 
   holder.innerHTML=`
   <button class="cat-chip ${selectedCategory==="all"?"active":""}"
-    style="background:${selectedCategory==="all"?"#71866a":"#fffefa"};border-color:#71866a;color:${selectedCategory==="all"?"white":"#69665f"}"
     onclick="selectVocabCategory('all')">
     Tất cả
   </button>`;
