@@ -206,7 +206,32 @@ canvas{
   border:2px solid transparent;
 }
 .color-dot.selected{outline:2px solid #555;outline-offset:2px}
-.empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
+.category-check-list{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  max-height:190px;
+  overflow-y:auto;
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#fffefa;
+}
+.category-check{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:14px;
+  color:var(--ink);
+  margin:0;
+}
+.category-check input{
+  width:18px;
+  height:18px;
+  margin:0;
+  accent-color:var(--accent);
+}
+  .empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
 @media(min-width:650px){
   main{padding-top:15px}
   .tabs{left:50%;transform:translateX(-50%);max-width:650px}
@@ -373,41 +398,52 @@ canvas{
 <!-- MODAL DANH MỤC -->
 <div class="modal" id="categoryModal">
   <div class="modal-content">
-    <div class="modal-title">Tạo danh mục</div>
+    <div class="modal-title" id="categoryModalTitle">Tạo danh mục</div>
+
     <div class="field">
       <label>Tên danh mục</label>
-      <input id="categoryName" placeholder="Ví dụ: Bộ thủ, Động vật...">
+      <input id="categoryName" placeholder="Ví dụ: Bộ thủ, Bài 1...">
     </div>
-    <div class="field">
+
+    <div class="field" id="categoryTypeField">
       <label>Loại danh mục</label>
       <select id="categoryParent" onchange="toggleParentField()">
         <option value="">Danh mục chính</option>
         <option value="sub">Danh mục con</option>
       </select>
     </div>
+
     <div class="field" id="parentField" style="display:none">
       <label>Thuộc danh mục chính</label>
       <select id="parentSelect"></select>
     </div>
+
     <div class="field">
       <label>Màu sắc</label>
       <div class="color-options" id="categoryColors"></div>
     </div>
+
     <div class="row">
-      <button class="btn secondary" style="flex:1" onclick="closeModal('categoryModal')">Hủy</button>
-      <button class="btn" style="flex:1" onclick="saveCategory()">Lưu danh mục</button>
+      <button class="btn secondary" style="flex:1"
+        onclick="closeModal('categoryModal')">Hủy</button>
+      <button class="btn" style="flex:1"
+        onclick="saveCategory()">Lưu</button>
     </div>
+
+    <button class="btn danger full" id="deleteCategoryBtn"
+      onclick="deleteCategory()" style="display:none;margin-top:10px">
+      Xóa danh mục này
+    </button>
   </div>
 </div>
-
 <!-- MODAL TỪ VỰNG -->
 <div class="modal" id="wordModal">
   <div class="modal-content">
     <div class="modal-title" id="wordModalTitle">Thêm từ vựng</div>
-    <div class="field">
-      <label>Danh mục</label>
-      <select id="wordCategory"></select>
-    </div>
+  <div class="field">
+  <label>Danh mục (có thể chọn nhiều mục)</label>
+  <div id="wordCategoryChecks" class="category-check-list"></div>
+</div>
     <div class="field">
       <label>Chữ Hán</label>
       <input id="wordHan" placeholder="Ví dụ: 月">
@@ -518,9 +554,22 @@ try{
   data=JSON.parse(localStorage.getItem(STORAGE_KEY))||defaultData();
 }catch(e){data=defaultData()}
 if(!data.categories||!data.words)data=defaultData();
-function saveData(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}
+
+// Chuyển dữ liệu cũ sang hỗ trợ nhiều danh mục.
+// Từ đã có categoryId vẫn được giữ nguyên vị trí.
+data.words.forEach(w=>{
+  if(!Array.isArray(w.categoryIds)){
+    w.categoryIds=w.categoryId?[w.categoryId]:[];
+  }
+  delete w.categoryId;
+});
+
+function saveData(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+}
 let selectedCategory="all";
 let editingWordId=null;
+let editingCategoryId=null;
 let selectedColor=colors[1];
 
 
@@ -570,24 +619,26 @@ function categoryIds(id){
 }
 function getWords(categoryId){
   const ids=categoryIds(categoryId);
-  return data.words.filter(w=>ids.includes(w.categoryId));
+
+  return data.words.filter(w=>
+    (w.categoryIds||[]).some(id=>ids.includes(id))
+  );
 }
 function refreshSelectors(){
   ["quizCategory","reviewCategory","writeCategory"].forEach(id=>allCategoryOptions(id));
   allCategoryOptions("wordCategory",false);
   allCategoryOptions("parentSelect",false);
 }
-
 function renderVocab(){
   refreshSelectors();
 
   const holder=document.getElementById("vocabCategories");
 
   holder.innerHTML=`
-  <button class="cat-chip ${selectedCategory==="all"?"active":""}"
-    onclick="selectVocabCategory('all')">
-    Tất cả
-  </button>`;
+    <button class="cat-chip ${selectedCategory==="all"?"active":""}"
+      onclick="selectVocabCategory('all')">
+      Tất cả
+    </button>`;
 
   data.categories.filter(c=>!c.parentId).forEach(c=>{
     holder.innerHTML+=`
@@ -597,7 +648,7 @@ function renderVocab(){
           onclick="selectVocabCategory('${c.id}')">
           ${escapeHTML(c.name)}
         </button>
-        <button class="icon-btn" onclick="editCategoryColor('${c.id}')">🎨</button>
+        <button class="icon-btn" onclick="openEditCategory('${c.id}')">✎</button>
       </span>`;
 
     data.categories.filter(x=>x.parentId===c.id).forEach(ch=>{
@@ -608,7 +659,7 @@ function renderVocab(){
             onclick="selectVocabCategory('${ch.id}')">
             └ ${escapeHTML(ch.name)}
           </button>
-          <button class="icon-btn" onclick="editCategoryColor('${ch.id}')">🎨</button>
+          <button class="icon-btn" onclick="openEditCategory('${ch.id}')">✎</button>
         </span>`;
     });
   });
@@ -630,14 +681,16 @@ function renderVocab(){
   }
 
   list.innerHTML=words.map(w=>{
-    const cat=data.categories.find(c=>c.id===w.categoryId);
+    const names=(w.categoryIds||[])
+      .map(id=>data.categories.find(c=>c.id===id)?.name)
+      .filter(Boolean);
 
     return `<div class="word-item">
       <div class="word-han">${escapeHTML(w.han)}</div>
       <div class="word-info">
         <strong>${escapeHTML(w.meaning)}</strong>
         <p>${escapeHTML(w.pinyin)}${w.short?" · "+escapeHTML(w.short):""}</p>
-        <p>${escapeHTML(cat?.name||"")}</p>
+        <p>${escapeHTML(names.join(" · "))}</p>
       </div>
       <button class="icon-btn" onclick="editWord('${w.id}')">✎</button>
       <button class="icon-btn" onclick="deleteWord('${w.id}')">×</button>
@@ -647,69 +700,237 @@ function renderVocab(){
 
 function selectVocabCategory(id){selectedCategory=id;renderVocab()}
 function openCategoryModal(){
+  editingCategoryId=null;
   selectedColor=colors[1];
+
+  document.getElementById("categoryModalTitle").textContent="Tạo danh mục";
   document.getElementById("categoryName").value="";
   document.getElementById("categoryParent").value="";
+  document.getElementById("categoryTypeField").style.display="block";
+  document.getElementById("deleteCategoryBtn").style.display="none";
+
   toggleParentField();
+  renderColorOptions();
+
+  document.getElementById("categoryModal").classList.add("show");
+}
+
+function openEditCategory(id){
+  const c=data.categories.find(x=>x.id===id);
+  if(!c)return;
+
+  editingCategoryId=id;
+  selectedColor=c.color||colors[1];
+
+  document.getElementById("categoryModalTitle").textContent="Chỉnh sửa danh mục";
+  document.getElementById("categoryName").value=c.name;
+  document.getElementById("categoryParent").value=c.parentId?"sub":"";
+  document.getElementById("categoryTypeField").style.display="none";
+  document.getElementById("parentField").style.display="none";
+  document.getElementById("deleteCategoryBtn").style.display="block";
+
   renderColorOptions();
   document.getElementById("categoryModal").classList.add("show");
 }
+
 function renderColorOptions(){
   document.getElementById("categoryColors").innerHTML=colors.map(c=>
-    `<button class="color-dot ${c===selectedColor?"selected":""}" style="background:${c}" onclick="selectedColor='${c}';renderColorOptions()"></button>`
+    `<button type="button"
+      class="color-dot ${c===selectedColor?"selected":""}"
+      style="background:${c}"
+      onclick="selectedColor='${c}';renderColorOptions()"></button>`
   ).join("");
 }
+
 function toggleParentField(){
   const sub=document.getElementById("categoryParent").value==="sub";
   document.getElementById("parentField").style.display=sub?"block":"none";
 }
+
 function saveCategory(){
   const name=document.getElementById("categoryName").value.trim();
-  if(!name){alert("Bạn hãy nhập tên danh mục.");return}
-  const isSub=document.getElementById("categoryParent").value==="sub";
-  const parentId=isSub?document.getElementById("parentSelect").value:null;
-  if(isSub&&!parentId){alert("Hãy chọn danh mục chính.");return}
-  data.categories.push({id:uid(),name,parentId,color:selectedColor});
-  saveData();closeModal("categoryModal");renderVocab();refreshSelectors();
+  if(!name){
+    alert("Bạn hãy nhập tên danh mục.");
+    return;
+  }
+
+  if(editingCategoryId){
+    const c=data.categories.find(x=>x.id===editingCategoryId);
+    if(!c)return;
+
+    c.name=name;
+    c.color=selectedColor;
+  }else{
+    const isSub=document.getElementById("categoryParent").value==="sub";
+    const parentId=isSub?document.getElementById("parentSelect").value:null;
+
+    if(isSub&&!parentId){
+      alert("Hãy chọn danh mục chính.");
+      return;
+    }
+
+    data.categories.push({
+      id:uid(),
+      name,
+      parentId,
+      color:selectedColor
+    });
+  }
+
+  saveData();
+  closeModal("categoryModal");
+  renderVocab();
+  refreshSelectors();
 }
+
+function deleteCategory(){
+  if(!editingCategoryId)return;
+
+  const category=data.categories.find(c=>c.id===editingCategoryId);
+  if(!category)return;
+
+  const ids=[editingCategoryId];
+
+  // Nếu xóa danh mục chính thì xóa cả danh mục con.
+  if(!category.parentId){
+    data.categories
+      .filter(c=>c.parentId===editingCategoryId)
+      .forEach(c=>ids.push(c.id));
+  }
+
+  const names=ids
+    .map(id=>data.categories.find(c=>c.id===id)?.name)
+    .filter(Boolean);
+
+  if(!confirm(
+    "Bạn có chắc muốn xóa danh mục "+names.join(", ")+" không?\\n"+
+    "Các từ chỉ thuộc những danh mục này sẽ bị xóa. "+
+    "Từ còn nằm trong danh mục khác sẽ được giữ lại."
+  ))return;
+
+  data.words.forEach(w=>{
+    w.categoryIds=(w.categoryIds||[])
+      .filter(id=>!ids.includes(id));
+  });
+
+  // Xóa những từ không còn thuộc danh mục nào.
+  data.words=data.words.filter(w=>w.categoryIds.length>0);
+
+  data.categories=data.categories.filter(c=>!ids.includes(c.id));
+
+  if(ids.includes(selectedCategory))selectedCategory="all";
+
+  saveData();
+  closeModal("categoryModal");
+  renderVocab();
+  refreshSelectors();
+}
+  function renderWordCategoryChecks(selectedIds=[]){
+  const box=document.getElementById("wordCategoryChecks");
+
+  if(!data.categories.length){
+    box.innerHTML='<div class="small">Bạn cần tạo danh mục trước.</div>';
+    return;
+  }
+
+  box.innerHTML=data.categories.map(c=>`
+    <label class="category-check">
+      <input type="checkbox" name="wordCategoryChoice"
+        value="${c.id}"
+        ${selectedIds.includes(c.id)?"checked":""}>
+      <span>${c.parentId?"└ ":""}${escapeHTML(c.name)}</span>
+    </label>
+  `).join("");
+}
+
+function getSelectedWordCategories(){
+  return [...document.querySelectorAll(
+    'input[name="wordCategoryChoice"]:checked'
+  )].map(el=>el.value);
+}
+
 function openWordModal(){
   editingWordId=null;
+
   document.getElementById("wordModalTitle").textContent="Thêm từ vựng";
-  ["wordHan","wordMeaning","wordPinyin","wordShort"].forEach(id=>document.getElementById(id).value="");
-  refreshSelectors();
-  if(selectedCategory!=="all"&&data.categories.some(c=>c.id===selectedCategory))document.getElementById("wordCategory").value=selectedCategory;
+
+  ["wordHan","wordMeaning","wordPinyin","wordShort"].forEach(id=>{
+    document.getElementById(id).value="";
+  });
+
+  const selectedIds=
+    selectedCategory!=="all"&&data.categories.some(c=>c.id===selectedCategory)
+      ?[selectedCategory]:[];
+
+  renderWordCategoryChecks(selectedIds);
   document.getElementById("wordModal").classList.add("show");
 }
+
 function editWord(id){
-  const w=data.words.find(x=>x.id===id);if(!w)return;
+  const w=data.words.find(x=>x.id===id);
+  if(!w)return;
+
   editingWordId=id;
+
   document.getElementById("wordModalTitle").textContent="Chỉnh sửa từ vựng";
-  refreshSelectors();
-  document.getElementById("wordCategory").value=w.categoryId;
+
+  renderWordCategoryChecks(w.categoryIds||[]);
+
   document.getElementById("wordHan").value=w.han;
   document.getElementById("wordMeaning").value=w.meaning;
   document.getElementById("wordPinyin").value=w.pinyin;
   document.getElementById("wordShort").value=w.short||"";
+
   document.getElementById("wordModal").classList.add("show");
 }
+
 function saveWord(){
   const han=document.getElementById("wordHan").value.trim();
   const meaning=document.getElementById("wordMeaning").value.trim();
   const pinyin=document.getElementById("wordPinyin").value.trim();
-  const categoryId=document.getElementById("wordCategory").value;
-  if(!han||!meaning||!pinyin){alert("Hãy nhập chữ Hán, nghĩa tiếng Việt và pinyin.");return}
-  const obj={id:editingWordId||uid(),categoryId,han,meaning,pinyin,short:document.getElementById("wordShort").value.trim()};
-  if(editingWordId){
-    const i=data.words.findIndex(w=>w.id===editingWordId);data.words[i]=obj;
-  }else data.words.push(obj);
-  saveData();closeModal("wordModal");renderVocab();refreshSelectors();
-}
-function deleteWord(id){
-  if(!confirm("Bạn có chắc muốn xóa từ vựng này?"))return;
-  data.words=data.words.filter(w=>w.id!==id);saveData();renderVocab();
-}
-function closeModal(id){document.getElementById(id).classList.remove("show")}
+  const categoryIds=getSelectedWordCategories();
 
+  if(!han||!meaning||!pinyin){
+    alert("Hãy nhập chữ Hán, nghĩa tiếng Việt và pinyin.");
+    return;
+  }
+
+  if(!categoryIds.length){
+    alert("Hãy chọn ít nhất một danh mục.");
+    return;
+  }
+
+  const obj={
+    id:editingWordId||uid(),
+    categoryIds,
+    han,
+    meaning,
+    pinyin,
+    short:document.getElementById("wordShort").value.trim()
+  };
+
+  if(editingWordId){
+    const i=data.words.findIndex(w=>w.id===editingWordId);
+    if(i!==-1)data.words[i]=obj;
+  }else{
+    data.words.push(obj);
+  }
+
+  saveData();
+  closeModal("wordModal");
+  renderVocab();
+  refreshSelectors();
+}
+
+function deleteWord(id){
+  if(!confirm("Bạn có chắc muốn xóa từ này không?"))return;
+
+  data.words=data.words.filter(w=>w.id!==id);
+
+  saveData();
+  renderVocab();
+  refreshSelectors();
+}
 /* HỆ THỐNG 12 HƯỚNG HỎI */
 const directions=[
  {from:"meaning",to:"han",name:"Nghĩa tiếng Việt → Chữ Hán"},
