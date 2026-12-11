@@ -586,10 +586,11 @@ alert(
   const holder=document.getElementById("vocabCategories");
 
   holder.innerHTML=`
-    <button class="cat-chip ${selectedCategory==="all"?"active":""}"
-      onclick="selectVocabCategory('all')">
-      Tất cả
-    </button>`;
+  <button class="cat-chip ${selectedCategory==="all"?"active":""}"
+    style="background:${selectedCategory==="all"?"#71866a":"#fffefa"};border-color:#71866a;color:${selectedCategory==="all"?"white":"#69665f"}"
+    onclick="selectVocabCategory('all')">
+    Tất cả
+  </button>`;
 
   data.categories.filter(c=>!c.parentId).forEach(c=>{
     holder.innerHTML+=`
