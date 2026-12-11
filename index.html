@@ -580,11 +580,7 @@ function refreshSelectors(){
 
 function renderVocab(){
   refreshSelectors();
-alert(
-  "Số danh mục: " + data.categories.length +
-  "\nTên danh mục: " + data.categories.map(c=>c.name).join(", ") +
-  "\nSố từ vựng: " + data.words.length
-);
+
   const holder=document.getElementById("vocabCategories");
 
   holder.innerHTML=`
