@@ -575,24 +575,61 @@ function refreshSelectors(){
   allCategoryOptions("wordCategory",false);
   allCategoryOptions("parentSelect",false);
 }
+
 function renderVocab(){
   refreshSelectors();
-  const holder=document.getElementById("vocabCategories");
-  holder.innerHTML+=`<button class="cat-chip ${selectedCategory===c.id?"active":""}" style="background:${c.color};border-color:${c.color};color:#34332f" onclick="selectVocabCategory('${c.id}')">${escapeHTML(c.name)}</button>`;
-data.categories.filter(c=>!c.parentId).forEach(c=>{
-  holder.innerHTML+=`<button class="cat-chip ${selectedCategory===c.id?"active":""}" style="background:${c.color};border-color:${c.color};color:#34332f" onclick="selectVocabCategory('${c.id}')">${escapeHTML(c.name)}</button>`;
 
-  data.categories.filter(x=>x.parentId===c.id).forEach(ch=>{
-    holder.innerHTML+=`<button class="cat-chip ${selectedCategory===ch.id?"active":""}" style="background:${ch.color};border-color:${ch.color};color:#34332f" onclick="selectVocabCategory('${ch.id}')">└ ${escapeHTML(ch.name)}</button>`;
+  const holder=document.getElementById("vocabCategories");
+
+  holder.innerHTML=`
+    <button class="cat-chip ${selectedCategory==="all"?"active":""}"
+      onclick="selectVocabCategory('all')">
+      Tất cả
+    </button>`;
+
+  data.categories.filter(c=>!c.parentId).forEach(c=>{
+    holder.innerHTML+=`
+      <span style="display:inline-flex;align-items:center;gap:3px">
+        <button class="cat-chip ${selectedCategory===c.id?"active":""}"
+          style="background:${c.color};border-color:${c.color};color:#34332f"
+          onclick="selectVocabCategory('${c.id}')">
+          ${escapeHTML(c.name)}
+        </button>
+        <button class="icon-btn" onclick="editCategoryColor('${c.id}')">🎨</button>
+      </span>`;
+
+    data.categories.filter(x=>x.parentId===c.id).forEach(ch=>{
+      holder.innerHTML+=`
+        <span style="display:inline-flex;align-items:center;gap:3px">
+          <button class="cat-chip ${selectedCategory===ch.id?"active":""}"
+            style="background:${ch.color};border-color:${ch.color};color:#34332f"
+            onclick="selectVocabCategory('${ch.id}')">
+            └ ${escapeHTML(ch.name)}
+          </button>
+          <button class="icon-btn" onclick="editCategoryColor('${ch.id}')">🎨</button>
+        </span>`;
+    });
   });
-});
+
   const words=getWords(selectedCategory);
-  document.getElementById("vocabTitle").textContent=selectedCategory==="all"?"Tất cả từ vựng":(data.categories.find(c=>c.id===selectedCategory)?.name||"Từ vựng");
+
+  document.getElementById("vocabTitle").textContent=
+    selectedCategory==="all"
+      ?"Tất cả từ vựng"
+      :(data.categories.find(c=>c.id===selectedCategory)?.name||"Từ vựng");
+
   document.getElementById("wordCount").textContent=words.length+" từ";
+
   const list=document.getElementById("wordList");
-  if(!words.length){list.innerHTML='<div class="empty">Chưa có từ vựng trong danh mục này.</div>';return}
+
+  if(!words.length){
+    list.innerHTML='<div class="empty">Chưa có từ vựng trong danh mục này.</div>';
+    return;
+  }
+
   list.innerHTML=words.map(w=>{
     const cat=data.categories.find(c=>c.id===w.categoryId);
+
     return `<div class="word-item">
       <div class="word-han">${escapeHTML(w.han)}</div>
       <div class="word-info">
@@ -605,6 +642,7 @@ data.categories.filter(c=>!c.parentId).forEach(c=>{
     </div>`;
   }).join("");
 }
+
 function selectVocabCategory(id){selectedCategory=id;renderVocab()}
 function openCategoryModal(){
   selectedColor=colors[1];
